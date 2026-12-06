@@ -16,6 +16,8 @@
     <application
         android:label="flutter_reproductor_mp3"
         android:name="${applicationName}"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
         android:icon="@mipmap/launcher_icon">
 
         <!-- ✅ Actividad principal con soporte para AudioService -->
@@ -38,12 +40,29 @@
             </intent-filter>
         </activity>
 
-        <!-- 🎵 Servicio de reproducción en segundo plano -->
+        <!-- 🎵 Servicio de reproducción en segundo plano (just_audio_background / audio_service).
+             Debe ser exported="true": los controles multimedia del sistema (notificación, pantalla
+             de bloqueo, Bluetooth, Android Auto) se conectan a él como MediaBrowserService.
+             Se limita a esa acción con el intent-filter que exige el plugin (README de audio_service). -->
         <service
             android:name="com.ryanheise.audioservice.AudioService"
             android:foregroundServiceType="mediaPlayback"
-            android:exported="true">
+            android:exported="true"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
         </service>
+
+        <!-- Botones multimedia (auriculares/Bluetooth), requerido por audio_service -->
+        <receiver
+            android:name="com.ryanheise.audioservice.MediaButtonReceiver"
+            android:exported="true"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_BUTTON" />
+            </intent-filter>
+        </receiver>
 
         <!-- Flutter embedding v2 -->
         <meta-data
